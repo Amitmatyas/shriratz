@@ -84,6 +84,8 @@ const ck=new T.Mesh(new T.PlaneGeometry(1.1,LN*LW),new T.MeshBasicMaterial({map:
 
 const word=tex(1024,400,(g,w,h)=>{g.fillStyle='rgba(255,255,255,.9)';g.font='900 360px Heebo, Arial, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('404',w/2,h/2+20)});
 const wm=new T.Mesh(new T.PlaneGeometry(56,22),new T.MeshBasicMaterial({map:word,transparent:true,opacity:.55}));wm.rotation.x=-Math.PI/2;wm.position.y=.06;S.add(wm);
+wm.material.toneMapped=false;wm.material.fog=false;
+if(document.fonts)document.fonts.load('900 360px Heebo').then(()=>{const g=word.image.getContext('2d');g.clearRect(0,0,1024,400);g.fillStyle='#fff';g.font='900 360px Heebo, Arial, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('404',512,220);word.needsUpdate=true}).catch(()=>{});
 
 const stand=new T.MeshStandardMaterial({color:0x2b3350,roughness:.9}),seatG=new T.BoxGeometry(1,1,1);
 const N=120,TIERS=5,outer=R0+LN*LW+9;
@@ -140,22 +142,35 @@ function pose(p,sp){const a=.25+.75*sp;
 
 const RL=R0+.6,P0=2*SL+2*Math.PI*RL,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const START=reduce?0:1500,LAP=reduce?1:5200;
-const camPos=new T.Vector3(),camLook=new T.Vector3();let t0=0,done=false,first=true;
+const camPos=new T.Vector3(),camLook=new T.Vector3();let t0=0,left=false,first=true,from=null,fading=false;
+const hud=document.querySelector('.hud'),foot=document.querySelector('.foot');
+const mats=[];S.traverse(o=>{if(o!==wm&&o.material)for(const m of[].concat(o.material))if(!mats.includes(m))mats.push(m)});
+const ease=t=>t<.5?4*t*t*t:1-(-2*t+2)**3/2,cl=t=>Math.max(0,Math.min(1,t));
+const MOVE=1500,FADE=1000,HOLD=700;
 function place(s){const p=at(s,RL),fx=Math.cos(p[2]),fz=Math.sin(p[2]);runner.position.set(p[0],0,p[1]);runner.rotation.y=Math.atan2(fx,fz);shadow.position.set(p[0],.07,p[1]);return[p,fx,fz]}
-function frame(now){if(!t0)t0=now;const e=now-t0;let s=0,sp=0,ph=0,f=0;
+function frame(now){if(!t0)t0=now;const e=now-t0,e2=e-START-LAP;let s=0,sp=0,ph=0;
   if(e<START){call.textContent=e<500?'למקומות':e<1000?'היכון':'צא!'}
-  else{if(call.textContent&&call.textContent!=='סיום!')call.textContent='';f=Math.min(1,(e-START)/LAP);
-    const acc=.1,fr=f<acc?(f/acc)**2*acc/2/(1-acc/2):(f-acc/2)/(1-acc/2);s=fr*P0;sp=Math.min(1,f/acc);ph=(e-START)/1000*Math.PI*2*3.4;prog.style.width=fr*100+'%'}
+  else if(e2<0){if(call.textContent)call.textContent='';const f=(e-START)/LAP,acc=.1,fr=f<acc?(f/acc)**2*acc/2/(1-acc/2):(f-acc/2)/(1-acc/2);
+    s=fr*P0;sp=Math.min(1,f/acc);ph=(e-START)/1000*Math.PI*2*3.4;prog.style.width=fr*100+'%'}
+  else{const d=cl(e2/1200);s=P0+(1-(1-d)**2)*14;sp=1-d;ph=(e-START)/1000*Math.PI*2*3.4;prog.style.width='100%';
+    if(!from){from={p:camPos.clone(),l:camLook.clone()};call.textContent='סיום!';msg.textContent='חוזרים לדף הבית…'}}
   pose(ph,sp);const[p,fx,fz]=place(s);
-  const rx=-fz,rz=fx,end=Math.max(0,(e-START-LAP)/650),intro=Math.max(0,1-(e-START+400)/1400);
-  const back=10+intro*-6,high=4.2+intro*-2.6+end*30,side=5+intro*4;
-  const want=new T.Vector3(p[0]-fx*back+rx*side,high,p[1]-fz*back+rz*side);
-  const look=new T.Vector3(p[0]+fx*6,1.4-end*1.2,p[1]+fz*6);
-  if(first){camPos.copy(want);camLook.copy(look);first=false}
-  camPos.lerp(want,.08);camLook.lerp(look,.12);C.position.copy(camPos);C.lookAt(camLook);
+  if(!from){const rx=-fz,rz=fx,intro=Math.max(0,1-(e-START+400)/1400);
+    const back=10-intro*6,high=4.2-intro*2.6,side=5+intro*4;
+    const want=new T.Vector3(p[0]-fx*back+rx*side,high,p[1]-fz*back+rz*side),look=new T.Vector3(p[0]+fx*6,1.4,p[1]+fz*6);
+    if(first){camPos.copy(want);camLook.copy(look);first=false}
+    camPos.lerp(want,.08);camLook.lerp(look,.12);C.up.set(0,1,0);C.position.copy(camPos);C.lookAt(camLook)}
+  else{const k=ease(cl(e2/MOVE)),tf=Math.tan(C.fov*Math.PI/360);
+    const h=Math.max(56/(.82*2*tf*C.aspect),22/(.6*2*tf));
+    C.position.lerpVectors(from.p,new T.Vector3(0,h,.001),k);C.up.set(0,1,0).lerp(new T.Vector3(0,0,-1),k).normalize();
+    C.lookAt(new T.Vector3().lerpVectors(from.l,new T.Vector3(0,0,0),k));
+    wm.material.opacity=.55+.45*k;hud.style.opacity=foot.style.opacity=String(1-k);call.style.opacity=String(1-cl((e2-500)/700));
+    const fd=cl((e2-MOVE)/FADE);
+    if(fd>0){if(!fading){fading=true;for(const m of mats){m.transparent=true;m.needsUpdate=true}}for(const m of mats)m.opacity=1-fd;
+      wm.renderOrder=10;wm.material.depthTest=false}
+    if(e2>MOVE+FADE+HOLD&&!left){left=true;goHome()}}
   R.render(S,C);
-  if(f>=1&&!done){done=true;call.textContent='סיום!';msg.textContent='חוזרים לדף הבית…';setTimeout(goHome,900)}
-  requestAnimationFrame(frame)}
+  if(!left)requestAnimationFrame(frame)}
 if(reduce){pose(0,0);const[p]=place(0);C.position.set(p[0]-10,5,p[1]+8);C.lookAt(p[0],1,p[1]);R.render(S,C);msg.textContent='חוזרים לדף הבית…';setTimeout(goHome,1500)}
 else requestAnimationFrame(frame);
 }
