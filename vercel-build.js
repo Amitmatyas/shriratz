@@ -5,12 +5,11 @@ const ROOT = __dirname;
 const OUT = path.join(ROOT, 'public');
 const SKIP = new Set(['.git', '.github', 'node_modules', 'public', 'push']);
 const DYNAMIC = [
-  /<form[\s>]/i,
+  /<form[^>]*\saction=["'][^"'#]/i,
   /localStorage|sessionStorage|indexedDB/,
   /serviceWorker/,
   /\bfetch\s*\(|XMLHttpRequest|WebSocket/,
-  /rel=["']manifest["']/i,
-  /<input[\s>]|<textarea[\s>]/i
+  /rel=["']manifest["']/i
 ];
 
 function pages(dir) {
