@@ -1,3 +1,5 @@
 node_modules/
 *-secrets*.txt
 .DS_Store
+public/
+.vercel
