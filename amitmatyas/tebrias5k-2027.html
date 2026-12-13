@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>תוכנית אימון 5 ק״מ טבריה</title>
+<meta name="claude:search" content="תוכנית אימון ריצה וכוח של ארבעה שבועות לקראת מקצה 5 ק״מ, עם כרטיס שמראה מה האימון של היום ומה האימון הבא. כוללת טבלת שבועות, קצבים לכל סוג אימון ואסטרטגיית מרוץ. נראית כמו מסלול אתלטיקה בכחול כנרת ואדום טרטן.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0b1a26);--ink:light-dark(#0e2230,#e9f1f5);--mute:light-dark(#516877,#9db3c0);
+--lake:light-dark(#0f4c6e,#0f3a54);--lake2:light-dark(#e6f1f6,#122a3b);--track:#d2452b;--line:light-dark(#d7e3ea,#21384a);
+--card:light-dark(#ffffff,#0f2333)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Heebo,system-ui,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+header{background:var(--lake);color:#fff;padding:28px 0 0}
+.logo{position:absolute;left:18px;top:0;width:72px;height:auto}header h1{padding-left:84px;font-size:clamp(30px,5vw,48px);font-weight:900}
+header p{margin:6px 0 0;color:#cfe3ee}
+.kpis{display:flex;flex-wrap:wrap;gap:10px 28px;margin:18px 0 0;padding-bottom:22px}
+.kpis div b{display:block;font-size:26px;font-weight:900}
+.kpis div span{font-size:13px;color:#cfe3ee}
+.kpis .acc b{color:#ffb39f}
+.lanes{height:44px;background:var(--track);background-image:repeating-linear-gradient(0deg,transparent 0 9px,rgba(255,255,255,.75) 9px 11px)}
+.today{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;margin:-26px auto 0;position:relative}
+.big{background:var(--card);border:2px solid var(--track);border-radius:16px;padding:22px;box-shadow:0 10px 30px rgba(0,0,0,.12)}
+.big .tag{display:inline-block;background:var(--track);color:#fff;border-radius:99px;padding:2px 12px;font-size:14px;font-weight:700}
+.big h2{font-size:clamp(28px,4.4vw,42px);font-weight:900;margin:12px 0 6px}
+.big .date{color:var(--mute);font-size:15px}
+.big ol{margin:14px 0 0;padding-inline-start:22px}
+.big li{margin:4px 0}
+.big .pace{margin-top:14px;background:var(--lake2);border-radius:10px;padding:10px 14px;font-weight:500}
+.next{background:var(--lake2);border-radius:16px;padding:20px;align-self:start;margin-top:26px}
+.next h3{font-size:18px;margin-bottom:6px}
+.next .it{padding:10px 0;border-top:1px solid var(--line)}
+.next .it b{display:block}
+.next .it span{color:var(--mute);font-size:14px}
+nav.scroll{display:flex;gap:8px;margin:26px 0 6px;white-space:nowrap}
+nav a{color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:99px;padding:8px 14px;font-size:15px}
+nav a:hover{border-color:var(--track)}
+section{padding:26px 0}
+section>h2{font-size:28px;font-weight:900;margin-bottom:12px}
+.week{border:1px solid var(--line);border-radius:14px;margin-bottom:16px;overflow:hidden}
+.week h3{background:var(--lake);color:#fff;padding:12px 16px;font-size:18px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}
+.week h3 small{font-weight:400;color:#cfe3ee;font-size:14px}
+.days{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:1px;background:var(--line)}
+.day{padding:14px 16px;background:var(--bg)}
+.day.now{background:var(--lake2);box-shadow:inset 0 -4px 0 var(--track)}
+.day.done{opacity:.55}
+.day .d{font-size:13px;color:var(--mute)}
+.day .t{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:1px 8px;margin:6px 0;color:#fff}
+.t.easy{background:#3f8f6b}.t.str{background:#6b5fa8}.t.q{background:var(--track)}.t.long{background:var(--lake)}.t.race{background:#111}
+.day b{display:block;font-size:16px}
+.day p{margin:4px 0 0;font-size:14.5px}
+.day .pc{color:var(--mute);font-size:13.5px;margin-top:6px}
+.paces{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.pc-card{border:1px solid var(--line);border-radius:12px;padding:14px}
+.pc-card b{font-size:26px;font-weight:900;display:block;direction:ltr;text-align:right}
+.pc-card span{color:var(--mute);font-size:14px}
+.pc-card.goal{border-color:var(--track)}
+.pc-card.goal b{color:var(--track)}
+#race h3{font-size:17px;margin:16px 0 0}
+.race{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:14px 0}
+.race div{background:var(--lake2);border-radius:10px;padding:12px;text-align:center}
+.race div:last-child{background:var(--track);color:#fff}
+.race b{display:block;font-size:20px}
+.race span{font-size:13px}
+ul.tips li{margin:6px 0}
+@media(max-width:860px){.today{grid-template-columns:minmax(0,1fr)}.next{margin-top:0}}
+@media(max-width:520px){.race{grid-template-columns:repeat(2,minmax(0,1fr))}.race div:last-child{grid-column:1/-1}}
+.scroll{overflow-x:auto}.scroll a{flex:none}html{scroll-padding-top:20px}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap" style="position:relative">
+    <svg class="logo" viewBox="20 100 472 312" aria-label="לוגו"><rect x="42" y="127" width="428" height="256" rx="128" fill="none" stroke="#ff5a3c" stroke-width="44"/><g fill="#f2f3f7"><rect x="155" y="215" width="27" height="80"/><rect x="329" y="215" width="27" height="80"/><rect x="182" y="251" width="147" height="12"/></g></svg>
+    <h1>מרתון טבריה - תוכנית 5 ק״מ</h1>
+    <p>תוכנית 4 שבועות, יום שישי 8 בינואר 2027</p>
+    <div class="kpis">
+      <div><b>20:59</b><span>יעד מינימלי (4:12 לק״מ)</span></div>
+      <div class="acc"><b>19:59</b><span>היעד (4:00 לק״מ)</span></div>
+      <div><b id="cd">–</b><span>ימים למרוץ</span></div>
+    </div>
+  </div>
+  <div class="lanes"></div>
+</header>
+
+<div class="wrap">
+  <div class="today">
+    <div class="big" id="todayCard"></div>
+    <div class="next" id="nextCard"></div>
+  </div>
+
+  <nav class="scroll">
+    <a href="#plan">התוכנית</a><a href="#paces">קצבים</a><a href="#race">יום המרוץ</a>
+  </nav>
+
+  <section id="plan">
+    <h2>התוכנית</h2>
+    <div id="weeks"></div>
+  </section>
+
+  <section id="paces">
+    <h2>הקצבים שלך</h2>
+    <div class="paces" id="paceGrid"></div>
+  </section>
+
+  <section id="race">
+    <h2>יום המרוץ</h2>
+    <h3>תוכנית A – SUB 20 (אם ה-1600 יצאו ב-6:26 ומטה) · 19:57</h3>
+    <div class="race">
+      <div><b>4:02</b><span>ק״מ 1</span></div>
+      <div><b>4:00</b><span>ק״מ 2</span></div>
+      <div><b>4:00</b><span>ק״מ 3</span></div>
+      <div><b>4:00</b><span>ק״מ 4</span></div>
+      <div><b>3:55</b><span>ק״מ 5 · הכל בחוץ</span></div>
+    </div>
+    <h3>תוכנית B – אם ה-1600 היו קשים · 20:25</h3>
+    <div class="race">
+      <div><b>4:08</b><span>ק״מ 1</span></div>
+      <div><b>4:06</b><span>ק״מ 2</span></div>
+      <div><b>4:06</b><span>ק״מ 3</span></div>
+      <div><b>4:05</b><span>ק״מ 4</span></div>
+      <div><b>4:00</b><span>ק״מ 5 · הכל בחוץ</span></div>
+    </div>
+    <ul class="tips">
+      <li>חימום: 15 דק׳ קל + 4 האצות של 80 מ׳. לסיים 10 דק׳ לפני הזינוק.</li>
+      <li>ארוחה אחרונה 2.5–3 שעות לפני.</li>
+      <li>תוכנית A: מעל 12:15 ב-3 ק״מ – לעבור ל-4:06.</li>
+    </ul>
+  </section>
+</div>
+
+<script>
+{
+const P={easy:'6:20',long:'6:20',thr:'4:28–4:33',goal:'4:00'};
+const W=[
+ {n:'שבוע 1',r:'13–19 בדצמבר',k:'~45 ק״מ',d:[
+  ['2026-12-13','easy','קלה + האצות + כוח עליון','7 ק״מ קל + 6 האצות של 100 מ׳. אחרי הריצה: כוח עליון.',P.easy],
+  ['2026-12-14','q','טמפו: 3×2 ק״מ','חימום 2 ק״מ, 3×2 ק״מ, מנוחה 90 שנ׳. שחרור 2 ק״מ.',P.thr],
+  ['2026-12-16','q','מסלול: 5×1000','חימום 2.5 ק״מ, 5×1000 מ׳, מנוחה 2 דק׳. שחרור 2 ק״מ.','4:02–4:05'],
+  ['2026-12-17','str','כוח פלג גוף עליון','',''],
+  ['2026-12-19','long','נפח 17–18 ק״מ','',P.long]]},
+ {n:'שבוע 2',r:'20–26 בדצמבר',k:'~46 ק״מ',d:[
+  ['2026-12-20','easy','קלה + האצות + כוח עליון','7 ק״מ קל + 6 האצות של 100 מ׳. אחרי הריצה: כוח עליון.',P.easy],
+  ['2026-12-21','q','טמפו רציף 5 ק״מ','חימום 2 ק״מ, 5 ק״מ רציף. שחרור 2 ק״מ.',P.thr],
+  ['2026-12-23','q','מסלול: 6×800','חימום 2.5 ק״מ, 6×800 מ׳, מנוחה 90 שנ׳. ואז 4×200 מ׳ ב-45 שנ׳.','800 מ׳ = 3:14–3:16'],
+  ['2026-12-24','str','כוח פלג גוף עליון','',''],
+  ['2026-12-26','long','נפח 19 ק״מ','2 ק״מ אחרונים ב-5:00.',P.long]]},
+ {n:'שבוע 3',r:'27 בדצמבר – 2 בינואר',k:'~48 ק״מ',d:[
+  ['2026-12-27','easy','קלה + האצות + כוח עליון','7 ק״מ קל + 6 האצות של 100 מ׳. אחרי הריצה: כוח עליון.',P.easy],
+  ['2026-12-28','q','טמפו: 2×2.5 ק״מ','חימום 2 ק״מ, 2×2.5 ק״מ, מנוחה 2 דק׳. שחרור 2 ק״מ.',P.thr],
+  ['2026-12-30','q','מסלול: 3×1600','חימום 2.5 ק״מ, 3×1600 מ׳, מנוחה 2:30. ואז 4×200 מ׳ ב-44 שנ׳. 6:26 ומטה = תוכנית A.','1600 מ׳ = 6:24–6:28'],
+  ['2026-12-31','str','כוח פלג גוף עליון','',''],
+  ['2027-01-02','long','חצי מרתון 21.1 ק״מ','רגוע לגמרי, בלי סיום מהיר. ג׳ל אחרי 12 ק״מ.',P.long]]},
+ {n:'שבוע 4',r:'3–8 בינואר',k:'~16 ק״מ + מרוץ',d:[
+  ['2027-01-03','easy','התאוששות + כוח עליון','5 ק״מ קל מאוד. כוח עליון בעצימות בינונית.','6:30 ומעלה'],
+  ['2027-01-06','q','חידוד במסלול','חימום 2.5 ק״מ, 4×600 מ׳, מנוחה 2 דק׳. ואז 4×200 מ׳ ב-44 שנ׳.','600 מ׳ = 2:24'],
+  ['2027-01-07','easy','שחרור לפני המרוץ','3 ק״מ קל + 4 האצות של 80 מ׳. בלי כוח.',P.easy],
+  ['2027-01-08','race','🏁 מרוץ 5 ק״מ טבריה','תוכנית A או B לפי ה-1600.',`${P.goal} לק״מ`]]}
+];
+const TN={easy:'קלה',q:'איכות',long:'נפח',race:'מרוץ',str:'כוח'};
+const DN=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
+const pd=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const t=new Date();const today=new Date(t.getFullYear(),t.getMonth(),t.getDate());
+const fmt=d=>`יום ${DN[d.getDay()]}, ${d.getDate()}.${d.getMonth()+1}`;
+const all=W.flatMap(w=>w.d.map(x=>({date:pd(x[0]),type:x[1],title:x[2],desc:x[3],pace:x[4]})));
+const race=pd('2027-01-08');
+const days=Math.round((race-today)/864e5);
+document.getElementById('cd').textContent=days>0?days:(days===0?'היום!':'0');
+
+document.getElementById('weeks').innerHTML=W.map(w=>`<div class="week"><h3>${w.n}<small>${w.r} · ${w.k}</small></h3><div class="days">${w.d.map(x=>{const d=pd(x[0]);const c=+d===+today?'now':(d<today?'done':'');return `<div class="day ${c}"><div class="d">${fmt(d)}</div><span class="t ${x[1]}">${TN[x[1]]}</span><b>${x[2]}</b>${x[3]?`<p>${x[3]}</p>`:''}${x[4]?`<div class="pc">קצב: ${x[4]}</div>`:''}</div>`}).join('')}</div></div>`).join('');
+
+const todayW=all.find(x=>+x.date===+today);
+const nextW=all.filter(x=>x.date>today).slice(0,3);
+const tc=document.getElementById('todayCard');
+const li=s=>s?`<ol>${s.split(/(?<=\.)\s+/).map(x=>`<li>${x}</li>`).join('')}</ol>`:'';
+if(today<all[0].date){const n=all[0];tc.innerHTML=`<span class="tag">מתחילים ב-${fmt(n.date)}</span><h2>${n.title}</h2>${li(n.desc)}`}
+else if(todayW){tc.innerHTML=`<span class="tag">מה עושים היום</span><h2>${todayW.title}</h2><div class="date">${fmt(today)}</div>${li(todayW.desc)}${todayW.pace?`<div class="pace">קצב: ${todayW.pace}</div>`:''}`}
+else if(today>race){tc.innerHTML=`<span class="tag">התוכנית הסתיימה</span><h2>כל הכבוד!</h2>`}
+else{tc.innerHTML=`<span class="tag">מה עושים היום</span><h2>מנוחה</h2><div class="date">${fmt(today)}</div>`}
+document.getElementById('nextCard').innerHTML=`<h3>האימונים הבאים</h3>`+(nextW.length?nextW.map(x=>`<div class="it"><b>${x.title}</b><span>${fmt(x.date)}${x.pace?' · '+x.pace:''}</span></div>`).join(''):'<div class="it">אין אימונים נוספים</div>');
+
+const PC=[['קצב SUB 20','4:00','1600 מ׳ = 6:24',1],['קצב SUB 21','4:12','800 מ׳ = 3:22',0],['אינטרוולים','4:02–4:05','',0],['טמפו','4:28–4:33','',0],['קלה / נפח','6:20','',0]];
+document.getElementById('paceGrid').innerHTML=PC.map(x=>`<div class="pc-card ${x[3]?'goal':''}"><span>${x[0]}</span><b>${x[1]}</b>${x[2]?`<span>${x[2]}</span>`:''}</div>`).join('');
+}
+</script>
+</body>
+</html>
