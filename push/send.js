@@ -4,7 +4,7 @@ const vm = require('vm');
 const webpush = require('web-push');
 
 const ROOT = path.join(__dirname, '..');
-const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+const html = fs.readFileSync(path.join(ROOT, 'amitmatyas', 'index.html'), 'utf8');
 const cfg = JSON.parse(fs.readFileSync(path.join(__dirname, 'config.json'), 'utf8'));
 
 const a = html.indexOf('const $=(s,r=document)');
