@@ -44,4 +44,5 @@ for (const file of pages(ROOT)) {
   if (k === 'static') { put(rel, fix(html)); n++; }
 }
 put('favicon.svg', fs.readFileSync(path.join(ROOT, 'favicon.svg')));
+put('apple-touch-icon.png', fs.readFileSync(path.join(ROOT, 'apple-touch-icon.png')));
 console.log(`${n} static page(s) published`);
