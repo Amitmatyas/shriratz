@@ -2,6 +2,7 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
+<meta name="deploy" content="static">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>תוכנית אימון 5 ק״מ טבריה</title>
 <link rel="icon" type="image/svg+xml" href="/shriratz/favicon.svg">
@@ -72,6 +73,12 @@ section>h2{font-size:28px;font-weight:900;margin-bottom:12px}
 .race b{display:block;font-size:20px}
 .race span{font-size:13px}
 ul.tips li{margin:6px 0}
+.wx{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:14px 0}
+.wx div{background:var(--lake2);border-radius:10px;padding:12px;text-align:center}
+.wx b{display:block;font-size:20px}
+.wx span{font-size:13px}
+.wx.live div{background:var(--lake);color:#fff}
+@media(max-width:520px){.wx{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:860px){.today{grid-template-columns:minmax(0,1fr)}.next{margin-top:0}}
 @media(max-width:520px){.race{grid-template-columns:repeat(2,minmax(0,1fr))}.race div:last-child{grid-column:1/-1}}
 .scroll{overflow-x:auto}.scroll a{flex:none}html{scroll-padding-top:20px}
@@ -99,7 +106,7 @@ ul.tips li{margin:6px 0}
   </div>
 
   <nav class="scroll">
-    <a href="#plan">התוכנית</a><a href="#paces">קצבים</a><a href="#race">יום המרוץ</a>
+    <a href="#plan">התוכנית</a><a href="#paces">קצבים</a><a href="#race">יום המרוץ</a><a href="#weather">מזג אוויר</a>
   </nav>
 
   <section id="plan">
@@ -142,6 +149,24 @@ ul.tips li{margin:6px 0}
       <li>חימום: 15 דק׳ קל + 4 האצות של 80 מ׳. לסיים 10 דק׳ לפני הזינוק.</li>
       <li>ארוחה אחרונה 2.5–3 שעות לפני.</li>
       <li>תוכנית A: מעל 12:15 ב-3 ק״מ – לעבור ל-4:11.</li>
+    </ul>
+  </section>
+
+  <section id="weather">
+    <h2>מזג אוויר ביום המרוץ</h2>
+    <h3 id="wxT">תחזית ל-8.1 בשעה 10:00</h3>
+    <div id="wxLive"><p>התחזית תופיע מ-24.12.</p></div>
+    <h3>בדרך כלל בתחילת ינואר, בשעה 10:00</h3>
+    <div class="wx">
+      <div><b><bdi dir="ltr">15°</bdi></b><span>טמפרטורה (<bdi dir="ltr">13°</bdi>–<bdi dir="ltr">19°</bdi>)</span></div>
+      <div><b>60%</b><span>לחות</span></div>
+      <div><b>7 קמ״ש</b><span>רוח</span></div>
+      <div><b>1 מ-6</b><span>שנים עם גשם</span></div>
+    </div>
+    <ul class="tips">
+      <li><bdi dir="ltr">15°</bdi> זה מזג אוויר מצוין לריצה מהירה.</li>
+      <li>מעל <bdi dir="ltr">18°</bdi>: לפתוח 3–5 שנ׳ לק״מ לאט יותר.</li>
+      <li>קר או גשם: לחמם עם שכבה נוספת ולהוריד לפני הזינוק.</li>
     </ul>
   </section>
 </div>
@@ -198,6 +223,16 @@ else{tc.innerHTML=`<span class="tag">מה עושים היום</span><h2>מנוח
 document.getElementById('nextCard').innerHTML=`<h3>האימונים הבאים</h3>`+(nextW.length?nextW.map(x=>`<div class="it"><b>${x.title}</b><span>${fmt(x.date)}${x.pace?' · '+x.pace:''}</span></div>`).join(''):'<div class="it">אין אימונים נוספים</div>');
 
 const PC=[['קצב SUB 20','4:00','3 ק״מ = 12:00',1],['קצב SUB 21','4:12','3 ק״מ = 12:36',0],['תוכנית C','4:21','3 ק״מ = 13:03',0],['טמפו','4:45–4:50','',0],['קלה / נפח','6:20','',0]];
+const wxEl=document.getElementById('wxLive');
+if(days>=0&&days<=15){
+  wxEl.innerHTML='<p>טוען תחזית…</p>';
+  fetch('https://api.open-meteo.com/v1/forecast?latitude=32.79&longitude=35.53&hourly=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,precipitation_probability&timezone=Asia%2FJerusalem&start_date=2027-01-08&end_date=2027-01-08')
+  .then(r=>r.json()).then(j=>{const h=j.hourly,i=h.time.indexOf('2027-01-08T10:00');if(i<0)throw 0;
+    const r=Math.round;
+    wxEl.innerHTML=`<div class="wx live"><div><b><bdi dir="ltr">${r(h.temperature_2m[i])}°</bdi></b><span>מרגיש <bdi dir="ltr">${r(h.apparent_temperature[i])}°</bdi></span></div><div><b>${r(h.relative_humidity_2m[i])}%</b><span>לחות</span></div><div><b>${r(h.wind_speed_10m[i])} קמ״ש</b><span>רוח</span></div><div><b>${h.precipitation_probability[i]??'–'}%</b><span>סיכוי לגשם</span></div></div>`;
+    if(days>7)document.getElementById('wxT').textContent+=' · עוד רחוק, עלול להשתנות';
+  }).catch(()=>{wxEl.innerHTML='<p>לא ניתן לטעון תחזית כרגע.</p>'});
+}
 document.getElementById('paceGrid').innerHTML=PC.map(x=>`<div class="pc-card ${x[3]?'goal':''}"><span>${x[0]}</span><b>${x[1]}</b>${x[2]?`<span>${x[2]}</span>`:''}</div>`).join('');
 }
 </script>
