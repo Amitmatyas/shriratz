@@ -108,6 +108,15 @@ display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align
 .hours{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.hours th,.hours td{padding:8px 4px;border-bottom:1px solid var(--line);text-align:start}.hours th{font-size:13px;color:var(--mute)}
 @media(max-width:860px){.course{grid-template-columns:minmax(0,1fr)}.side{position:static}}
 @media(max-width:520px){.hours{font-size:14px}.read .tm{font-size:52px}}
+.count{background:var(--card);border:2px solid var(--track);border-radius:16px;padding:22px;margin-top:-26px;position:relative;box-shadow:0 10px 30px rgba(0,0,0,.12);text-align:center}
+.count h2{font-size:clamp(24px,4vw,34px);font-weight:900}.count p{margin:10px 0 0;color:var(--mute)}
+.clock{display:flex;justify-content:center;gap:clamp(8px,3vw,28px);direction:ltr;margin-top:14px}
+.clock div{flex:0 1 150px}.clock b{display:block;font-size:clamp(46px,13vw,104px);font-weight:900;line-height:1;font-variant-numeric:tabular-nums;color:var(--track)}.clock span{font-size:15px;color:var(--mute)}
+.plan{border:1px solid var(--line);border-radius:14px;margin:26px 0 40px}
+.plan>summary{display:flex;justify-content:space-between;align-items:center;min-height:56px;padding:12px 18px;font-size:19px;font-weight:700;cursor:pointer;list-style:none}
+.plan>summary::-webkit-details-marker{display:none}.plan>summary::after{content:"";width:10px;height:10px;border:solid var(--track);border-width:0 3px 3px 0;transform:rotate(45deg);margin-inline-start:12px}
+.plan[open]>summary::after{transform:rotate(-135deg)}.plan>summary:focus-visible{outline:3px solid var(--track);outline-offset:2px}
+.plan section{padding:14px 18px}
 .scroll{overflow-x:auto}.scroll a{flex:none}html{scroll-padding-top:20px}
 </style>
 </head>
@@ -231,8 +240,9 @@ const W=[
   ['2027-01-02','easy','קלה 8 ק״מ','',P.easy]]},
  {n:'שבוע 4',r:'3–8 בינואר',k:'~14 ק״מ + מרוץ',d:[
   ['2027-01-03','easy','התאוששות + כוח עליון','5 ק״מ קל מאוד. כוח עליון בעצימות בינונית.','6:30 ומעלה'],
-  ['2027-01-06','q','חידוד','חימום 2.5 ק״מ. 1.5 ק״מ רציף. שחרור 1.5 ק״מ.','4:15'],
-  ['2027-01-07','easy','שחרור לפני המרוץ','3 ק״מ קל + 4 האצות של 80 מ׳. בלי כוח.',P.easy],
+  ['2027-01-05','q','חידוד (אם צריך)','חימום 2.5 ק״מ. 1.5 ק״מ רציף. שחרור 1.5 ק״מ. רגליים כבדות: לוותר.','4:15'],
+  ['2027-01-06','easy','שחרור לפני המרוץ','3 ק״מ קל + 4 האצות של 80 מ׳. בלי כוח.',P.easy],
+  ['2027-01-07','rest','מנוחה','בלי אימון.',''],
   ['2027-01-08','race','🏁 מרוץ 5 ק״מ טבריה','ק״מ 5 הכל בחוץ.','4:17, 4:14, 4:14, 4:12, הכל']]}
 ];
 const TN={rest:'מנוחה',easy:'קלה',q:'איכות',long:'נפח',race:'מרוץ',str:'כוח'};
@@ -357,6 +367,32 @@ if(days>=0&&days<=15){
     if(days>7)document.getElementById('wxT').textContent+=' · עוד רחוק, עלול להשתנות';
   }).catch(()=>{wxEl.innerHTML='<p>לא ניתן לטעון תחזית כרגע.</p>'});
 }
+// Race mode: on from the day before the race (local date), or with ?race to preview
+if(days<=1||new URLSearchParams(location.search).has('race')){
+  const q=s=>document.querySelector(s),GUN=Date.UTC(2027,0,8,8);
+  q('header h1').textContent='מרתון טבריה - 5 ק״מ';
+  q('header p').textContent='יום שישי 8 בינואר 2027, חוף גיא';
+  q('.kpis').innerHTML='<div class="acc"><b>10:00</b><span>זינוק</span></div><div><b>9:30</b><span>כינוס</span></div><div><b>21:05–21:10</b><span>הזמן לפי הקצבים שלך</span></div>';
+  const c=document.createElement('div');c.className='count';q('.today').replaceWith(c);
+  document.querySelectorAll('nav a[href="#plan"],nav a[href="#paces"]').forEach(a=>a.remove());
+  const d=document.createElement('details');d.className='plan';d.innerHTML='<summary>תוכנית האימונים</summary>';
+  d.append(q('#plan'),q('#paces'));q('#weather').after(d);
+  const two=v=>String(v).padStart(2,'0');let key='';
+  const tick=()=>{
+    const s=Math.ceil((GUN-Date.now())/1000);
+    if(s>0){
+      const D=Math.floor(s/86400),big=D>=2,parts=[...(big?[[D,'ימים']]:[]),[two(big?Math.floor(s/3600)%24:Math.floor(s/3600)),'שעות'],[two(Math.floor(s/60)%60),'דקות'],[two(s%60),'שניות']];
+      if(key!=='c'+big){key='c'+big;c.innerHTML=`<h2>לזינוק נשארו</h2><div class="clock" role="timer">${parts.map(p=>`<div><b></b><span>${p[1]}</span></div>`).join('')}</div>`}
+      c.querySelectorAll('.clock b').forEach((b,i)=>{b.textContent=parts[i][0]});
+    }else{
+      const k=s>-3600?'go':'end';
+      if(key!==k){key=k;c.innerHTML=k==='go'?'<h2>יצאת לדרך!</h2><p>ק״מ 1 ב-4:17. לא מהר יותר.</p>':'<h2>כל הכבוד!</h2><p>המרוץ מאחוריך.</p>'}
+    }
+  };
+  tick();setInterval(tick,1000);
+}
+// a page left open moves to the new day by itself
+setInterval(()=>{if(new Date().getDate()!==t.getDate())location.reload()},30000);
 document.getElementById('paceGrid').innerHTML=PC.map(x=>`<div class="pc-card ${x[3]?'goal':''}"><span>${x[0]}</span><b>${x[1]}</b>${x[2]?`<span>${x[2]}</span>`:''}</div>`).join('');
 }
 </script>
