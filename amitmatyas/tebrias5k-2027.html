@@ -8,7 +8,7 @@
 <link rel="icon" type="image/svg+xml" href="/shriratz/favicon.svg">
 <link rel="apple-touch-icon" href="/shriratz/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="טבריה 5K">
-<meta name="claude:search" content="תוכנית אימון ריצה וכוח של ארבעה שבועות לקראת מקצה 5 ק״מ, עם כרטיס שמראה מה האימון של היום ומה האימון הבא. כוללת טבלת שבועות, קצבים לכל סוג אימון ואסטרטגיית מרוץ. נראית כמו מסלול אתלטיקה בכחול כנרת ואדום טרטן.">
+<meta name="claude:search" content="תוכנית אימון ריצה וכוח של ארבעה שבועות לקראת מקצה 5 ק״מ, עם כרטיס שמראה מה האימון של היום ומה האימון הבא. כוללת טבלת שבועות, קצבים לכל סוג אימון ואסטרטגיית מרוץ, ומפת מסלול אינטראקטיבית עם גרף גבהים וזמן צפוי בכל נקודה. נראית כמו מסלול אתלטיקה בכחול כנרת ואדום טרטן.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -81,6 +81,33 @@ ul.tips li{margin:6px 0}
 @media(max-width:520px){.wx{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:860px){.today{grid-template-columns:minmax(0,1fr)}.next{margin-top:0}}
 @media(max-width:520px){.race{grid-template-columns:repeat(2,minmax(0,1fr))}.race div:last-child{grid-column:1/-1}}
+.course{--land:light-dark(#efe8da,#1b2a2c);--water:light-dark(#a9d3e6,#0f3a54);--road:light-dark(#ffffff,#3b4d55);--bl:light-dark(#d5c9b4,#2c3f42);--pk:light-dark(#cfdfb6,#23412f);--back:light-dark(#0f4c6e,#ffc14d);
+display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:start}
+.map{position:relative;border-radius:16px;overflow:hidden;background:var(--water)}
+.map svg{display:block;width:100%;height:auto;cursor:crosshair;-webkit-user-select:none;user-select:none}
+.map text{font-weight:700;fill:var(--ink);paint-order:stroke;stroke:var(--water);stroke-width:14px;stroke-linejoin:round}
+.wind{position:absolute;top:12px;right:12px;background:var(--card);border-radius:12px;padding:8px 12px;font-size:13px;line-height:1.3;text-align:center}
+.wind svg{width:30px;height:30px;margin:0 auto;cursor:default}
+.side{position:sticky;top:12px}
+.read{background:var(--lake);color:#fff;border-radius:16px;padding:16px 18px}
+.read .w{font-size:15px;color:#cfe3ee}
+.read .tm{font-size:60px;font-weight:900;line-height:1.05;direction:ltr;text-align:right;font-variant-numeric:tabular-nums}
+.read dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0 0}
+.read dt{font-size:13px;color:#cfe3ee}.read dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums}
+.course button{font:inherit;color:inherit;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer}
+.course button:focus-visible,#elev:focus-visible{outline:3px solid var(--track);outline-offset:2px}
+.acts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:10px 0}
+.course #play{background:var(--track);border-color:var(--track);color:#fff;font-weight:700}
+#elev{display:block;width:100%;height:170px;direction:ltr;touch-action:pan-y;cursor:ew-resize;-webkit-user-select:none;user-select:none}
+#elev text{font-size:13px;fill:var(--mute)}
+.stops{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}
+.stops button{padding:6px 4px;line-height:1.25;font-size:14px}.stops button:last-child{grid-column:1/-1}.stops b{display:block;font-size:18px;font-variant-numeric:tabular-nums}
+.course button[aria-pressed=true]{border-color:var(--track);box-shadow:inset 0 0 0 1px var(--track)}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;margin:8px 0 0}.key i{display:inline-block;width:22px;height:5px;border-radius:3px;vertical-align:middle;margin-inline-end:6px}
+.fine{font-size:13.5px;color:var(--mute);margin:12px 0 0}.fine a{color:inherit}
+.hours{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.hours th,.hours td{padding:8px 4px;border-bottom:1px solid var(--line);text-align:start}.hours th{font-size:13px;color:var(--mute)}
+@media(max-width:860px){.course{grid-template-columns:minmax(0,1fr)}.side{position:static}}
+@media(max-width:520px){.hours{font-size:14px}.read .tm{font-size:52px}}
 .scroll{overflow-x:auto}.scroll a{flex:none}html{scroll-padding-top:20px}
 </style>
 </head>
@@ -106,7 +133,7 @@ ul.tips li{margin:6px 0}
   </div>
 
   <nav class="scroll">
-    <a href="#plan">התוכנית</a><a href="#paces">קצבים</a><a href="#race">יום המרוץ</a><a href="#weather">מזג אוויר</a>
+    <a href="#plan">התוכנית</a><a href="#paces">קצבים</a><a href="#race">יום המרוץ</a><a href="#course">מפה וזמנים</a><a href="#weather">מזג אוויר</a>
   </nav>
 
   <section id="plan">
@@ -134,6 +161,28 @@ ul.tips li{margin:6px 0}
       <li>ארוחה אחרונה 2.5–3 שעות לפני.</li>
       <li>ק״מ 1 לא מהר מהקצב, גם אם מרגיש קל.</li>
     </ul>
+  </section>
+
+  <section id="course">
+    <h2>המסלול והזמנים שלך</h2>
+    <p style="margin:0 0 12px">לחץ על המסלול או על גרף הגבהים כדי לראות באיזה זמן אתה אמור להיות שם.</p>
+    <div class="course">
+      <div>
+        <div class="map"><svg id="map" viewBox="-420 -330 2120 2480" role="img" aria-label="מפת המסלול: מחוף גיא דרומה לאורך הכנרת, סיבוב אחרי שיקמים, וחזרה"></svg><div class="wind" id="wind" hidden></div></div>
+        <div class="key"><span><i style="background:var(--track)"></i>הלוך</span><span><i style="background:var(--back)"></i>חזור</span></div>
+      </div>
+      <div class="side">
+        <div class="read">
+          <div class="w" id="cWhere"></div>
+          <div class="tm" id="cTime"></div>
+          <dl><div><dt>שעה</dt><dd id="cClock"></dd></div><div><dt>קצב</dt><dd id="cPace"></dd></div><div><dt>נשאר</dt><dd id="cLeft"></dd></div><div><dt>גובה</dt><dd id="cElev"></dd></div></dl>
+        </div>
+        <div class="acts"><button id="play" type="button">הרץ את המרוץ</button><button id="twin" type="button"></button></div>
+        <svg id="elev" role="slider" tabindex="0" aria-label="מיקום במסלול" aria-valuemin="0" aria-valuemax="5000"></svg>
+        <div class="stops" id="stops"></div>
+      </div>
+    </div>
+    <p class="fine">הזמנים מרגע שאתה חוצה את קו הזינוק, לפי הקצבים שלך. ק״מ 5 מחושב לפי 4:10. המסלול לפי <a href="https://tiberiasmarathon.gold-fish.co.il/goldfish/content/20105">מדריך המרוץ</a> ותעודת המדידה הרשמית. מיקום הקווים על המפה: עד כ-30 מ׳ סטייה. הגבהים הם הערכה מלוויין: סטייה של כמה מטרים. בתעודה הרשמית אין הפרש גובה בין הזינוק לסיום. מפה: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a></p>
   </section>
 
   <section id="weather">
@@ -209,13 +258,102 @@ else{tc.innerHTML=`<span class="tag">מה עושים היום</span><h2>מנוח
 document.getElementById('nextCard').innerHTML=`<h3>האימונים הבאים</h3>`+(nextW.length?nextW.map(x=>`<div class="it"><b>${x.title}</b><span>${fmt(x.date)}${x.pace?' · '+x.pace:''}</span></div>`).join(''):'<div class="it">אין אימונים נוספים</div>');
 
 const PC=[['קצב SUB 20','4:00','5 ק״מ = 20:00',1],['קצב SUB 21','4:12','5 ק״מ = 21:00',0],['טמפו','4:40–4:45','',0],['קלה / נפח','6:20','',0]];
+// ---- course map ----
+const G={"R":[[-17.0,-108.5],[-15.5,-93.5],[-14.0,-78.6],[-12.2,-63.6],[-10.3,-48.7],[-8.2,-33.9],[-5.1,-19.2],[-1.3,-4.6],[2.6,9.9],[6.8,24.3],[11.4,38.6],[16.4,52.8],[21.4,67.0],[26.4,81.1],[31.4,95.3],[36.3,109.5],[41.2,123.7],[46.2,137.9],[51.1,152.1],[56.0,166.3],[60.9,180.5],[65.8,194.7],[70.7,208.9],[75.6,223.2],[80.6,237.4],[85.5,251.6],[90.4,265.8],[95.3,280.0],[100.2,294.2],[105.1,308.4],[110.0,322.6],[115.0,336.8],[119.9,351.0],[124.8,365.2],[129.8,379.3],[134.9,393.5],[139.8,407.7],[144.8,421.9],[150.8,435.6],[157.4,449.1],[164.6,462.3],[171.9,475.5],[179.0,488.7],[186.7,501.6],[194.5,514.5],[202.2,527.4],[209.2,540.6],[215.0,554.5],[218.9,569.0],[222.0,583.7],[224.8,598.5],[227.5,613.3],[230.3,628.1],[233.0,642.8],[233.1,657.7],[230.4,672.5],[225.6,686.5],[223.9,700.6],[235.3,709.7],[245.2,720.8],[251.4,734.5],[257.1,748.4],[260.8,763.0],[264.5,777.5],[268.2,792.1],[271.9,806.7],[275.5,821.2],[278.9,835.9],[281.3,850.7],[283.8,865.5],[286.3,880.3],[288.8,895.2],[291.4,910.0],[294.6,924.7],[298.5,939.2],[303.7,953.2],[310.9,966.4],[319.1,979.0],[328.4,990.8],[339.3,1001.1],[350.5,1011.2],[361.6,1021.2],[372.8,1031.3],[383.9,1041.4],[395.1,1051.5],[406.3,1061.5],[417.4,1071.6],[428.6,1081.7],[439.7,1091.7],[450.9,1101.8],[462.0,1111.9],[473.2,1122.0],[484.3,1132.0],[495.5,1142.1],[506.6,1152.2],[517.8,1162.2],[529.2,1172.1],[540.6,1181.8],[550.4,1193.1],[556.5,1206.7],[566.3,1217.8],[579.5,1224.9],[591.4,1234.0],[602.7,1244.0],[614.2,1253.6],[625.8,1263.1],[637.5,1272.7],[649.2,1282.1],[661.8,1290.2],[674.7,1297.9],[687.7,1305.5],[700.3,1313.6],[713.0,1321.7],[725.7,1329.8],[738.4,1337.8],[751.0,1345.9],[763.7,1354.0],[776.4,1362.1],[789.0,1370.2],[800.9,1379.4],[811.2,1390.3],[818.2,1403.5],[824.7,1415.6],[839.0,1417.6],[851.7,1425.5],[863.4,1435.0],[872.7,1446.7],[881.7,1458.7],[890.8,1470.7],[899.8,1482.8],[908.8,1494.8],[917.8,1506.8],[926.8,1518.8],[935.9,1530.8],[945.0,1542.7],[954.3,1554.6],[963.7,1566.3],[973.2,1578.0],[982.6,1589.7],[992.1,1601.3],[1001.6,1613.0],[1011.0,1624.7],[1020.6,1636.3],[1030.4,1647.7],[1040.3,1659.0],[1050.3,1670.2],[1060.4,1681.4],[1070.8,1692.1],[1081.4,1702.8],[1092.4,1713.1],[1103.4,1723.3],[1115.0,1732.8],[1126.7,1742.3],[1138.4,1751.7],[1150.1,1761.1],[1161.8,1770.6],[1173.2,1780.4],[1184.2,1790.6],[1194.7,1801.3],[1202.8,1813.9],[1208.2,1827.9],[1212.3,1842.2],[1224.5,1850.5],[1237.1,1858.6],[1248.2,1868.8],[1256.5,1881.2],[1263.8,1894.3],[1270.0,1908.0],[1276.1,1921.7],[1282.2,1935.5],[1288.8,1949.0]],"EL":[-205.5,-205.5,-205.5,-205.4,-205.4,-205.4,-205.3,-205.3,-205.2,-205.2,-205.1,-205.0,-204.9,-204.8,-204.8,-204.7,-204.6,-204.6,-204.5,-204.5,-204.5,-204.5,-204.5,-204.5,-204.6,-204.6,-204.6,-204.6,-204.6,-204.6,-204.6,-204.5,-204.4,-204.3,-204.1,-204.0,-203.8,-203.6,-203.4,-203.2,-203.0,-202.9,-202.8,-202.7,-202.7,-202.8,-202.8,-202.9,-203.0,-203.2,-203.3,-203.5,-203.7,-203.9,-204.0,-204.2,-204.4,-204.6,-204.9,-205.1,-205.3,-205.5,-205.7,-205.8,-205.9,-206.0,-206.1,-206.1,-206.0,-206.0,-205.9,-205.8,-205.7,-205.7,-205.6,-205.5,-205.5,-205.5,-205.5,-205.5,-205.5,-205.6,-205.6,-205.7,-205.8,-205.8,-205.9,-206.0,-206.0,-206.1,-206.1,-206.1,-206.1,-206.1,-206.0,-206.0,-205.9,-205.8,-205.7,-205.6,-205.5,-205.4,-205.4],"big":"M1861 3122l-76-155l-21-134l-49-93l-51-161l-110-284l-36-53l-152-167M688 1306l-80-65l-17-26M162 458l-19-39l-78-227M278 831l-21-84M572 1221l116 85M1189 1795l-105-89l-50-54M1212 1828l-1 13l6 6l9 1l9-8l-3-15l-8-3l-12 6M237 682l-14 8l2 13l12 6l13-12l-5-12l-8-3M790 1371l-102-65M1034 1652l-169-216M838 1410l-3-13l-10-1l-7 7l5 12l15-5M1366 2075l-35-49l-81-155M1217 1847l33 24M1250 1871l-14-35M1189 1795l21 40M1225 1823l-36-28M865 1436l-26-33M833 1415l32 21M557 1187l-2 17l10 13l15 5l11-7l1-16l-9-12l-14-5l-12 5M832 1396l-42-25M790 1371l28 32M566 1182l-30-13l-214-200l-22-55l-22-83M278 831l18 101l26 51l219 199l13 18M233 708l24 39M257 747l-9-46M234 648l-23-105l-49-85M234 648l-7 37M244 684l-10-36M7 26l-35-289M-28-263l-27-231l-13-34l-29-46l-38-32M-28-263l16 205l19 84M35 107l-28-81M65 192l-30-85","small":"M279 935l-66 9l-19 71l-9 1l-13-17M144 839l14-18M206 796l-31-9l-5 8l29 16l8-5l-1-10M125 919l-15 5l-18-31l10-15M125 919l-23-41l-12-80l7-27l15-25l22-13l23-1M224 789l-70-24M199 779l-7 12M167 600l-34 16l32 74l34-16l-32-74M138 614l32 73M179 683l-32-74M190 679l-32-75M748 1344l-8-35M445 1096l-9 9l57 51l16-2M-197 138l9-40l-9-14l2-17l20-2l45 14l4-5M155 805l45 38l-6 6l-26-13l-13-31M125 919l47 80M692 1509l-54 63M-552 373l11 28l42 40l61 9l14 7l5 17l17 11l19-4l24-32l7-22l26-16l42 8l-14 13l-5 20l10 21l26 20l98 26l35-25l24-1l21 9l35 44l16 50l32 25l7 25l41 33l12 42l22 19l57-15l1 8M723 1647l-17-29l-28-22l-48-4M31 669l1 20l-14 49l-23 13l-8 15l-2 76l7 82l38 27l5 66l13 30l38 0l13 6l55 63l19 38l5 27l45 18l23 22l10 20l-15 47l1 15l28 15l3 30l13 7l24-17l47-8l20 9l34 43l30 24l25 0l12 10l30 32l13 29l54-11l74 19l10 11l17-4l-30-25l-29-43l-26-23M676 1492l4 11l12 6l13-7l22-27l26-4l6-8l-11-16l-2-16M516 1553l-21 1l-20 12l-44 1l-8-10l-2-17l9-47l-4-10l-52-24l-36-49l-26-1l-44 11l-18-6l-46 12l-25-4l-4-30l-39-37l-27-12l7-14l50-39l13-29l-6-22l-44-19l-21-31l-4-21l-16-15l-42 4l-16 17l-15 5l-47-19l-69 12l-11-10l4-32l13-26l9-51l-9-23l-50-47l-36-1l-55 46l-13-9l-14-23l-35-15l-74 6l-36-17l-81 13l-12-8l-26-37l-9-24l31-109M516 1553l39-10l-4-14l-27 4l-4-15l32-17l45 1l6-7l-69-9l-13-9M-249-209l-7 64l29 59l-13 49l-19 35l-12 0l-4-11l-12-6l-43-3l-56-61l-46-40l-28-16l-16-28M980 1550l18 21M998 1571l40 33l8 32l60 67l101 73l39 14l21 30l-2 23l50 123l74 108l34 22l14 30l93 94l20 8l13 22l0 19l121 301l51 184l47 73l10 120l39 89M1254 1802l-22 23M519 1163l-29 36l-1 37l-36 28l0 22l32 45M-647 1386l17 65l49 41l61 18l31 21l37 51l55 44l43 89M740 1309l-39-22l-91-70M-107 321l27 11l4 9l38 25l9 14l0 62l9 11l1 37l42 75l7 2M-29 442l-37 15l-42-4l-44-61M-705 1223l51 32l22 22l12 28l11 60l23 34l36 23l72 8l30 12l53 70l68 52l123 153l23 21M-181 1738l56 25l23 18l49 95l47 65l66 110l68 79l27 57l12 81l18 29l87 73l21 11l64 6l60 54l12 20l14 77l-2 25l-13 31M0 102l16-6l-12-34M18 57l-29 10l11 35M477 1278l-6-28M591 1401l-14-1l-28 17l-52-63M250 693l4-5l10 3l9 14l41 174M-199 74l-6-2l-22 14M-116 195l9 126M781 1575l103 43M823 1593l4-30l-6-135M591 1401l58-13l99 44l48 7l23-6M819 1433l12-17M821 1413l-2 20M505 1140l-8-29l-17-12l-19 1M293 916l-14 19l20 7M155 805l-1-21M154 784l3-53l12-16l26-10M195 705l33 1M223 690l-28 15M592 1213l18 4M610 1217l-17-14M-23-173l13-1l8-9l-3-42M-5-225l-18-1M-5-225l-4-44M-65-18l-89-16l-36-37l-43-109l-26-49l-36-146l-11-7M-2-33l-63 15M-130 79l-10 27l2 24l22 65M-107 321l-3 18l22 37M11 656l-50 100l2 30l-5 8l-27-11l-17-1l-9 8l0 13l35 24l1 57M-81 749l5-44l-4-23M76 740l-12 54l20 71l-9 28l8 30l-2 26l33 39l4 21M133 725l-20-50M175 712l-10-22M-78-8l5 16l36 39M-1 212l17 12l20 27l102 202l18-6M234 648l-18 1l-20-95l-58-101M57 291l-92 47l-9-3l-27-45l-35-81M30 567l18-13M-121 66l48-82M-126 74l5-8M-114 53l-50-12l-39-22l-49-2l-19-19M453 1281l-16-18l-8-30l-44-32l-14-2M194 1015l45 61M-233-180l75 0","bld":"M495 1073l-13 15l51 51l16-19zM531 1142l18-22l10 8l-20 21zM504 1063l-22 25l-32-24l-3 3l-14-12l25-31l16 12l-3 2zM126 918l8-4l10 19l-9 4zM220 841l-12 14l8 15l-10 10l6 17l28-4l11-23l-2-20l-20-21zM445 1127l6-6l33 29l-6 6l12 11l-20 21l-56-51l19-21zM14-284l39 29l-26 31l13 5l10 16l-2 7l-16 10l30 25l-32 38l-13-9l19-26l-23-17l-6-50l20-28l-22-16zM171 890l35-10l6 17l-25 8l12 36l-2 11l-36 11l-5-16l28-10zM-259-273l24-9l-9-23l-24 9zM139 541l17 41l35-13l1-10l-25-42l-6-3zM53 406l2 15l16 27l31-26l-11-22l-13 5zM19-312l-19-14l10-15l-5-3l4-6l-11-8l12-17l17 12l-9 13l5 4l-5 7l14 10zM-221 130l-6 3l-6-10l15-5l6 10l-8 5zM791 1590l28 10l-5 13l-28-10zM779 1653l7 17l-13 6l-7-18zM811 1651l4 8l-18 9l-4-9zM888 1653l-13-1l2-11l7 1l3-8l7 2zM879 1675l11 9l-14 20l-12-9zM847 1616l-7 27l-16-5l8-26zM791 1557l-1-22l34 0l0 21zM788 1586l-23 51l-20-9l23-51zM576 1309l13 13l-12 12l-13-14zM526 1333l39 47l-8 7l-39-48zM467 1310l9 14l-12 9l-10-15zM499 1336l11-7l12 17l-15 10l-7-12l-11 7l-8-12l14-10zM405 1147l10 9l-6 7l-11-9zM370 1049l-5 5l-12-12l5-5zM404 1070l13 12l-5 5l-12-13zM379 1068l-7 7l-8-8l7-7zM403 1097l-24-25l7-6l41 36l-13 13l-15-14zM314 1025l11 14l-6 6l-12-15zM301 1007l10 13l-6 5l-10-13zM263 945l9-3l2 8l-9 2zM226 956l2 7l-8 3l-2-8zM251 954l-13 5l-3-6l14-5zM235 976l9-3l6 17l-9 3zM161 968l8-4l7 15l-7 3zM153 975l9 18l-8 4l-9-18zM165 1019l8-3l7 17l-7 4zM156 1005l4 19l-8 2l-4-19zM202 1049l11 14l-5 4l-11-14zM193 1018l10 17l-7 4l-10-17zM253 994l17 28l-10 6l-17-28zM279 964l28 35l-12 9l-27-35zM61 55l3 7l-27 9l-2-7zM229 844l-6 22l3 8l12 9l9-17l-9-19zM-290 40l-4 19l31 6l4-19zM-200 106l-9-16l9-5l9 15zM-255 103l11-5l-11-22l-11 5z","park":"M534 1033l-32 42l61 49l-2 10l9 3l10-26l0-48zM152 734l-31 13l-20 39l2 61l49-50l-1-41zM-20 343l35 133l62 102l68-87l-92-189zM204 767l8-2l-6-22l-9 3zM222 763l8-2l-6-22l-8 2z","shore":[[1892,3120],[1699,2484],[1687,2463],[1673,2440],[1661,2407],[1644,2367],[1632,2333],[1624,2314],[1618,2299],[1611,2284],[1601,2258],[1586,2233],[1576,2210],[1566,2189],[1559,2173],[1534,2143],[1515,2122],[1494,2103],[1476,2091],[1463,2080],[1446,2067],[1437,2059],[1433,2053],[1424,2042],[1411,2025],[1393,1988],[1374,1951],[1364,1937],[1357,1921],[1344,1895],[1320,1853],[1293,1810],[1283,1796],[1273,1782],[1249,1756],[1234,1743],[1216,1728],[1200,1715],[1184,1701],[1172,1693],[1154,1680],[1137,1667],[1125,1657],[1103,1637],[1073,1599],[1042,1563],[1017,1532],[1007,1520],[999,1508],[987,1492],[978,1478],[964,1462],[943,1426],[937,1413],[931,1397],[925,1387],[915,1383],[904,1380],[893,1376],[882,1369],[873,1356],[861,1343],[846,1326],[839,1318],[832,1313],[823,1308],[809,1302],[794,1297],[776,1291],[758,1282],[721,1265],[686,1246],[662,1228],[642,1205],[620,1173],[610,1156],[604,1137],[604,1121],[605,1100],[597,1075],[590,1061],[577,1046],[541,1024],[513,1008],[489,993],[471,982],[459,980],[446,978],[412,972],[377,970],[356,918],[343,897],[324,877],[317,840],[311,804],[275,668],[267,601],[269,573],[269,541],[263,515],[254,499],[248,486],[237,467],[227,447],[221,438],[215,429],[206,412],[200,399],[194,386],[189,372],[187,359],[185,346],[185,335],[189,326],[190,316],[187,305],[182,297],[174,292],[161,289],[157,286],[155,279],[151,273],[146,268],[141,256],[138,246],[135,236],[134,226],[132,210],[132,199],[129,184],[125,165],[119,149],[116,137],[114,126],[113,120],[109,103],[106,93],[102,84],[100,73],[99,63],[99,53],[98,46],[99,39],[99,32],[103,28],[116,21],[116,12],[124,10],[129,8],[133,6],[133,-2],[131,-13],[129,-24],[129,-31],[129,-40],[128,-46],[128,-51],[130,-55],[134,-59],[139,-64],[143,-67],[143,-73],[140,-79],[137,-80],[124,-80],[122,-81],[119,-131],[131,-136],[130,-142],[129,-148],[117,-151],[108,-155],[102,-220],[99,-252],[97,-272],[95,-280],[92,-289],[68,-299],[56,-305],[45,-312],[21,-496],[9,-493],[21,-380],[1,-380],[-17,-418],[-15,-456],[-13,-495],[1,-522],[-8,-558],[-25,-675],[-25,-679],[-153,-1562]]};
+const $=id=>document.getElementById(id);
+const OUT=2445,TOT=5000,TAIL=110,START=10*3600;
+const SP=[257,254,254,252,250],CUM=[0];SP.forEach(x=>CUM.push(CUM[CUM.length-1]+x));
+const timeAt=x=>{const k=Math.min(4,Math.floor(x/1000));return CUM[k]+(x-k*1000)/1000*SP[k]};
+const distAt=s=>{let k=0;while(k<4&&s>CUM[k+1])k++;return Math.min(TOT,k*1000+(s-CUM[k])/SP[k]*1000)};
+const ms=s=>{s=Math.round(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const clock=s=>{s=Math.round(START+s);return [s/3600,s/60%60,s%60].map(v=>String(Math.floor(v)).padStart(2,'0')).join(':')};
+const oneWay=x=>x<=OUT?x:2*OUT-x;
+const lerp=(A,f)=>{f=Math.max(0,Math.min(A.length-1,f));const i=Math.min(A.length-2,Math.floor(f));return [A[i],A[i+1],f-i]};
+const elevAt=x=>{const [a,b,f]=lerp(G.EL,(oneWay(x)+TAIL)/(OUT+TAIL)*(G.EL.length-1));return a+(b-a)*f};
+const posAt=x=>{const [a,b,f]=lerp(G.R,(oneWay(x)+TAIL)/(OUT+TAIL)*(G.R.length-1)),dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1;
+  // out leg on the west side, back leg on the lake side; they meet at the turn
+  const o=Math.min(1,Math.abs(x-OUT)/50)*15*(x<=OUT?1:-1);return [a[0]+dx*f-dy/L*o,a[1]+dy*f+dx/L*o]};
+const PTS=[];for(let x=0;x<=TOT;x+=10)PTS.push([x,...posAt(x)]);
+const line=(a,b)=>'M'+PTS.filter(p=>p[0]>=a&&p[0]<=b).map(p=>p[1].toFixed(1)+' '+p[2].toFixed(1)).join('L');
+const lake='M'+G.shore.map(p=>p.join(' ')).join('L')+'L4000 -1562L4000 3120Z';
+const STOPS=[['ק״מ 1',1000],['ק״מ 2',2000],['שיקמים · מים',2200],['סיבוב',OUT],['ק״מ 3',3000],['ק״מ 4 · לייק האוס, מים',4000],['סיום',TOT]];
+const map=$('map');
+{
+  const lab=(x,t,dx,dy,anchor)=>{const p=posAt(x);return `<text x="${p[0]+dx}" y="${p[1]+dy}" font-size="58" text-anchor="${anchor}" direction="rtl">${t}</text>`};
+  const km=[1,2,3,4].map(k=>{const p=posAt(k*1000);return `<g><circle cx="${p[0]}" cy="${p[1]}" r="37" fill="${k<3?'var(--track)':'var(--back)'}" stroke="var(--card)" stroke-width="8"/><text x="${p[0]}" y="${p[1]+17}" font-size="48" text-anchor="middle" style="stroke:none;fill:${k<3?'#fff':'var(--card)'}">${k}</text></g>`}).join('');
+  const dot=x=>{const p=posAt(x);return `<circle cx="${p[0]}" cy="${p[1]}" r="24" fill="var(--card)" stroke="var(--ink)" stroke-width="10"/>`};
+  map.innerHTML=`<rect x="-420" y="-330" width="2120" height="2480" fill="var(--land)"/><path d="${G.park}" fill="var(--pk)"/><path d="${lake}" fill="var(--water)"/><path d="${G.bld}" fill="var(--bl)"/><path d="${G.small}" fill="none" stroke="var(--road)" stroke-width="9"/><path d="${G.big}" fill="none" stroke="var(--road)" stroke-width="52" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="${line(OUT,TOT)}" fill="none" stroke="var(--back)" stroke-width="19" stroke-linejoin="round"/><path d="${line(0,OUT)}" fill="none" stroke="var(--track)" stroke-width="19" stroke-linejoin="round"/>
+  ${dot(0)}${dot(TOT)}${dot(2200)}${dot(OUT)}${km}
+  <text x="1130" y="560" font-size="96" text-anchor="middle" opacity=".55" style="stroke:none">הכנרת</text>
+  ${lab(TOT,'סיום',70,5,'end')}${lab(0,'זינוק',75,40,'end')}${lab(4000,'לייק האוס · מים',75,-10,'end')}${lab(2200,'שיקמים · מים',70,0,'end')}${lab(OUT,'סיבוב',70,40,'end')}
+  <circle id="me" r="42" fill="#fff" stroke="#111" stroke-width="17" pointer-events="none"/><g id="tip" pointer-events="none"><rect x="-330" y="-62" width="260" height="124" rx="30" fill="#111"/><path d="M-74 -26L-46 0L-74 26Z" fill="#111"/><text id="tipT" x="-200" y="27" font-size="78" text-anchor="middle" direction="ltr" style="stroke:none;fill:#fff"></text></g>`;
+}
+let cur=0,W0=0,raf=0;
+const el=$('elev'),H=170,pl=38,pr=10,pt=26,pb=24,LO=-214,HI=-196;
+const ex=x=>pl+x/TOT*(W0-pl-pr),ey=v=>pt+(HI-v)/(HI-LO)*(H-pt-pb);
+const drawElev=()=>{
+  W0=el.clientWidth;if(!W0)return;
+  const pts=(a,b)=>PTS.filter(p=>p[0]>=a&&p[0]<=b).map(p=>ex(p[0]).toFixed(1)+' '+ey(elevAt(p[0])).toFixed(1)).join('L');
+  const area=(a,b,c)=>`<path d="M${ex(a)} ${H-pb}L${pts(a,b)}L${ex(b)} ${H-pb}Z" fill="${c}" opacity=".22"/><path d="M${pts(a,b)}" fill="none" stroke="${c}" stroke-width="3"/>`;
+  el.innerHTML=[-210,-200].map(v=>`<path d="M${pl} ${ey(v)}H${W0-pr}" stroke="var(--line)"/><text x="${pl-5}" y="${ey(v)+4}" text-anchor="end">${v}</text>`).join('')
+  +area(0,2450,'var(--track)')+area(2450,TOT,'var(--back)')
+  +[0,1,2,3,4,5].map(k=>`<text x="${ex(k*1000)}" y="${H-6}" text-anchor="middle">${k}</text>`).join('')
+  +`<text x="${ex(OUT)}" y="14" text-anchor="middle">סיבוב</text><path d="M${ex(OUT)} 19V${H-pb}" stroke="var(--mute)" stroke-dasharray="3 4"/><g id="cursor"><path d="M0 19V${H-pb}" stroke="var(--ink)" stroke-width="2"/><circle id="cdot" r="7" fill="#fff" stroke="#111" stroke-width="3"/></g>`;
+  show(cur);
+};
+$('stops').innerHTML=STOPS.map(([n,x],i)=>`<button type="button" data-x="${x}"><b>${ms(timeAt(x))}</b>${n}</button>`).join('');
+function show(x){
+  cur=x=Math.max(0,Math.min(TOT,x));
+  const s=timeAt(x),p=posAt(x),out=x<=OUT,k=Math.max(0,Math.ceil(x/1000)-1);
+  $('me').setAttribute('cx',p[0]);$('me').setAttribute('cy',p[1]);$('tip').setAttribute('transform',`translate(${p[0]} ${p[1]})`);$('tipT').textContent=ms(s);
+  const m=Math.round(x),where=m===0?'זינוק':m===TOT?'סיום':m===OUT?'סיבוב':out?'הלוך':'חזור';
+  $('cWhere').textContent=`${where} · ${(x/1000).toFixed(2)} ק״מ`;
+  $('cTime').textContent=ms(s);$('cClock').textContent=clock(s);$('cPace').textContent=ms(SP[k]);
+  $('cLeft').textContent=((TOT-x)/1000).toFixed(2)+' ק״מ';
+  $('cElev').innerHTML=`<bdi dir="ltr">${Math.round(elevAt(x))}</bdi> מ׳`;
+  const tw=2*OUT-x,ok=tw>=0&&tw<=TOT&&Math.abs(x-OUT)>5,b=$('twin');
+  b.disabled=!ok;b.dataset.x=tw;b.textContent=ok?`כאן ב${out?'חזור':'הלוך'}: ${ms(timeAt(tw))}`:m===OUT?'נקודת הסיבוב':'עוברים כאן פעם אחת';
+  const c=$('cursor');if(c){c.setAttribute('transform',`translate(${ex(x)} 0)`);$('cdot').setAttribute('cy',ey(elevAt(x)))}
+  el.setAttribute('aria-valuenow',m);el.setAttribute('aria-valuetext',`${(x/1000).toFixed(2)} ק״מ, ${ms(s)}`);
+  for(const q of $('stops').children)q.setAttribute('aria-pressed',Math.abs(q.dataset.x-x)<1);
+}
+const stop=()=>{cancelAnimationFrame(raf);raf=0;$('play').textContent='הרץ את המרוץ'};
+const go=x=>{stop();show(x)};
+map.addEventListener('click',e=>{
+  const q=new DOMPoint(e.clientX,e.clientY).matrixTransform(map.getScreenCTM().inverse());
+  let best=1/0,x=0;for(const p of PTS){const d=(p[1]-q.x)**2+(p[2]-q.y)**2;if(d<best){best=d;x=p[0]}}
+  go(Math.abs(x-OUT)<=10?OUT:x);
+});
+const scrub=e=>go(Math.round((e.clientX-el.getBoundingClientRect().left-pl)/(W0-pl-pr)*500)*10);
+el.addEventListener('pointerdown',e=>{el.setPointerCapture(e.pointerId);scrub(e)});
+el.addEventListener('pointermove',e=>{if(el.hasPointerCapture(e.pointerId))scrub(e)});
+el.addEventListener('keydown',e=>{const d={ArrowRight:50,ArrowUp:50,ArrowLeft:-50,ArrowDown:-50,PageUp:500,PageDown:-500}[e.key];
+  if(d)go(cur+d);else if(e.key==='Home')go(0);else if(e.key==='End')go(TOT);else return;e.preventDefault()});
+$('stops').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.x)});
+$('twin').addEventListener('click',e=>go(+e.currentTarget.dataset.x));
+$('play').addEventListener('click',()=>{
+  if(raf)return stop();
+  const from=cur>=TOT?0:timeAt(cur),t0=performance.now();$('play').textContent='עצור';
+  const step=n=>{const s=from+(n-t0)/1000*60;if(s>=CUM[5]){show(TOT);return stop()}show(distAt(s));raf=requestAnimationFrame(step)};
+  raf=requestAnimationFrame(step);
+});
+const elRO=new ResizeObserver(drawElev);elRO.observe(el);
+show(1000);
 const wxEl=document.getElementById('wxLive');
 if(days>=0&&days<=15){
   wxEl.innerHTML='<p>טוען תחזית…</p>';
-  fetch('https://api.open-meteo.com/v1/forecast?latitude=32.79&longitude=35.53&hourly=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,precipitation_probability&timezone=Asia%2FJerusalem&start_date=2027-01-08&end_date=2027-01-08')
-  .then(r=>r.json()).then(j=>{const h=j.hourly,i=h.time.indexOf('2027-01-08T10:00');if(i<0)throw 0;
-    const r=Math.round;
-    wxEl.innerHTML=`<div class="wx live"><div><b><bdi dir="ltr">${r(h.temperature_2m[i])}°</bdi></b><span>מרגיש <bdi dir="ltr">${r(h.apparent_temperature[i])}°</bdi></span></div><div><b>${r(h.relative_humidity_2m[i])}%</b><span>לחות</span></div><div><b>${r(h.wind_speed_10m[i])} קמ״ש</b><span>רוח</span></div><div><b>${h.precipitation_probability[i]??'–'}%</b><span>סיכוי לגשם</span></div></div>`;
+  fetch('https://api.open-meteo.com/v1/forecast?latitude=32.77&longitude=35.55&hourly=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,wind_gusts_10m,wind_direction_10m,precipitation_probability,precipitation&timezone=Asia%2FJerusalem&start_date=2027-01-08&end_date=2027-01-08')
+  .then(r=>r.json()).then(j=>{const h=j.hourly,at=H=>h.time.indexOf(`2027-01-08T${H}:00`),i=at('10');if(i<0||h.temperature_2m[i]==null)throw 0;
+    const r=Math.round,deg=v=>`<bdi dir="ltr">${r(v)}°</bdi>`,rain=k=>h.precipitation_probability[k]==null?'–':r(h.precipitation_probability[k])+'%';
+    // course heads south-east; positive = headwind on the way out
+    const a=G.R[7],b=G.R[G.R.length-1],brg=Math.atan2(b[0]-a[0],-(b[1]-a[1]))*180/Math.PI,dir=h.wind_direction_10m[i],hw=h.wind_speed_10m[i]*Math.cos((dir-brg)*Math.PI/180);
+    const wt=Math.abs(hw)<3?'הרוח כמעט לא תשפיע על המסלול.':`רוח נגדית ב${hw>0?'הלוך':'חזור'} וגבית ב${hw>0?'חזור':'הלוך'}, בערך ${r(Math.abs(hw))} קמ״ש${Math.abs(hw)<8?': חלשה':''}.`;
+    wxEl.innerHTML=`<div class="wx live"><div><b>${deg(h.temperature_2m[i])}</b><span>מרגיש ${deg(h.apparent_temperature[i])}</span></div><div><b>${r(h.relative_humidity_2m[i])}%</b><span>לחות</span></div><div><b>${r(h.wind_speed_10m[i])} קמ״ש</b><span>רוח, משבים עד ${r(h.wind_gusts_10m[i])}</span></div><div><b>${rain(i)}</b><span>סיכוי לגשם</span></div></div>
+    <table class="hours"><thead><tr><th>שעה</th><th>טמפ׳</th><th>גשם</th><th>רוח</th><th>משבים</th></tr></thead><tbody>${[['09','חימום'],['10','זינוק'],['11','אחרי']].map(([H,n])=>{const k=at(H);return `<tr><td><b>${H}:00</b> ${n}</td><td>${deg(h.temperature_2m[k])}</td><td>${rain(k)}</td><td>${r(h.wind_speed_10m[k])}</td><td>${r(h.wind_gusts_10m[k])}</td></tr>`}).join('')}</tbody></table>
+    <p>${wt}${h.precipitation_probability[i]>=40?' ייתכן כביש רטוב: להיזהר בכיכרות ובסיבוב.':''}</p>`;
+    const w=document.getElementById('wind');w.hidden=false;
+    w.innerHTML=`<svg viewBox="-15 -15 30 30" aria-hidden="true"><path transform="rotate(${+dir})" d="M0 13L-8 -9L0 -4L8 -9Z" fill="var(--track)"/></svg>רוח ${r(h.wind_speed_10m[i])} קמ״ש`;
     if(days>7)document.getElementById('wxT').textContent+=' · עוד רחוק, עלול להשתנות';
   }).catch(()=>{wxEl.innerHTML='<p>לא ניתן לטעון תחזית כרגע.</p>'});
 }
